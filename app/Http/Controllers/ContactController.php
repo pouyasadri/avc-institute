@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AdminMailHelper;
+use App\Helpers\ConfirmationMailHelper;
 use App\Http\Requests\StoreContactRequest;
 use App\Mail\ContactFormConfirmation;
 use App\Mail\ContactFormSubmitted;
 use App\Models\ContactSubmission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
@@ -46,20 +47,9 @@ class ContactController extends Controller
                 'consent_given_at' => now(),
                 'privacy_policy_version' => config('gdpr.privacy_policy_version', '1.0'),
             ]);
-            // Send Confirmation Email to User
-            Mail::to($email)
-                ->locale(app()->getLocale())
-                ->send(new ContactFormConfirmation($submission));
+            ConfirmationMailHelper::send($email, new ContactFormConfirmation($submission));
 
-            // Send Notification Email to Admin
-            $adminMailer = Mail::to(config('mail.admin_primary', 'info@applyvipconseil.com'));
-            $adminCc = config('mail.admin_cc', []);
-            if (! empty($adminCc)) {
-                $adminMailer->cc($adminCc);
-            }
-
-            $adminMailer->locale('fa')
-                ->send(new ContactFormSubmitted($submission));
+            AdminMailHelper::send(new ContactFormSubmitted($submission));
 
             return redirect()->back()->with('success', __('messages.contact_success'));
         } catch (\Exception $e) {

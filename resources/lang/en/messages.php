@@ -26,6 +26,7 @@ return [
     // Contact form messages
     'contact_success' => 'Your message has been sent successfully! We will respond shortly.',
     'contact_error' => 'There was an error sending your message. Please try again.',
+    'email_own_domain' => 'Please use a personal email address.',
 
     // Question form messages
     'question_success' => 'Your question has been submitted successfully! We will respond shortly.',

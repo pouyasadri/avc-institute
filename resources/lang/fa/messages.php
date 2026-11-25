@@ -26,6 +26,7 @@ return [
     // Contact form messages
     'contact_success' => 'پیام شما با موفقیت ارسال شد! به زودی پاسخ خواهیم داد.',
     'contact_error' => 'خطایی در ارسال پیام شما رخ داد. لطفاً دوباره تلاش کنید.',
+    'email_own_domain' => 'لطفاً از یک ایمیل شخصی استفاده کنید.',
 
     // Question form messages
     'question_success' => 'سوال شما با موفقیت ثبت شد! به زودی پاسخ خواهیم داد.',

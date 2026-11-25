@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\NotSiteDomainEmail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,7 +25,7 @@ class StoreConsultingRequest extends FormRequest
     {
         return [
             'user_name' => 'required|string',
-            'user_email' => 'required|email',
+            'user_email' => ['required', 'email', new NotSiteDomainEmail],
             'user_service' => 'required|string',
             'user_phone_number' => 'required|string',
             'user_details' => 'required|string|max:2000',

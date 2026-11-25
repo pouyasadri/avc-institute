@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AdminMailHelper;
+use App\Helpers\ConfirmationMailHelper;
 use App\Http\Requests\StoreQuestionRequest;
 use App\Mail\QuestionConfirmation;
 use App\Mail\QuestionSubmitted;
 use App\Models\QuestionSubmission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class QuestionController extends Controller
 {
@@ -42,20 +43,9 @@ class QuestionController extends Controller
                 'privacy_policy_version' => config('gdpr.privacy_policy_version', '1.0'),
             ]);
 
-            // Send Confirmation Email to User
-            Mail::to($email)
-                ->locale(app()->getLocale())
-                ->send(new QuestionConfirmation($submission));
+            ConfirmationMailHelper::send($email, new QuestionConfirmation($submission));
 
-            // Send Notification Email to Admin
-            $adminMailer = Mail::to(config('mail.admin_primary', 'info@applyvipconseil.com'));
-            $adminCc = config('mail.admin_cc', []);
-            if (! empty($adminCc)) {
-                $adminMailer->cc($adminCc);
-            }
-
-            $adminMailer->locale('fa')
-                ->send(new QuestionSubmitted($submission));
+            AdminMailHelper::send(new QuestionSubmitted($submission));
 
             return redirect()->back()->with('success', __('messages.question_success'));
         } catch (\Exception $e) {

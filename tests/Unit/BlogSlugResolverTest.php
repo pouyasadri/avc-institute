@@ -38,4 +38,27 @@ class BlogSlugResolverTest extends TestCase
         $this->assertSame('ویزا-2024', $translation->slug);
         $this->assertTrue(app(BlogSlugResolver::class)->needsCanonicalRedirect($raw, $translation->slug));
     }
+
+    public function test_does_not_resolve_soft_deleted_post_slugs(): void
+    {
+        $author = User::factory()->create(['password' => 'password']);
+        $category = BlogCategory::create();
+        $blog = Blog::create([
+            'author_id' => $author->id,
+            'category_id' => $category->id,
+            'published_at' => now(),
+        ]);
+        $blog->translations()->create([
+            'locale' => 'en',
+            'slug' => 'soft-deleted-post',
+            'title' => 'Soft Deleted',
+            'body' => 'Body',
+        ]);
+
+        $blog->delete();
+
+        $translation = app(BlogSlugResolver::class)->resolve('en', 'soft-deleted-post');
+
+        $this->assertNull($translation);
+    }
 }

@@ -53,6 +53,8 @@ class BlogSlugResolver
         return BlogPostTranslation::query()
             ->whereIn('slug', $candidates)
             ->where('locale', $locale)
+            ->whereHas('post')
+            ->with('post')
             ->first();
     }
 

@@ -115,10 +115,10 @@ return [
 
     'admin_primary' => env('MAIL_ADMIN_PRIMARY', 'info@applyvipconseil.com'),
 
-    'admin_cc' => array_values(array_filter(array_map(
-        'trim',
-        explode(',', (string) env('MAIL_ADMIN_CC', ''))
-    ))),
+    'admin_cc' => array_values(array_filter(
+        array_map('trim', explode(',', (string) env('MAIL_ADMIN_CC', ''))),
+        fn (string $email): bool => $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+    )),
 
     /*
     |--------------------------------------------------------------------------

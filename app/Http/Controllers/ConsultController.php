@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AdminMailHelper;
+use App\Helpers\ConfirmationMailHelper;
 use App\Http\Requests\StoreConsultingRequest;
 use App\Mail\ConsultationConfirmation;
 use App\Mail\ConsultationSubmitted;
 use App\Models\ConsultingSubmission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class ConsultController extends Controller
 {
@@ -53,31 +54,20 @@ class ConsultController extends Controller
                 'privacy_policy_version' => config('gdpr.privacy_policy_version', '1.0'),
             ]);
 
-            // Send Confirmation Email to User
-            Mail::to($userEmail)
-                ->locale(app()->getLocale())
-                ->send(new ConsultationConfirmation([
-                    'user_name' => $userName,
-                    'user_service' => $userService,
-                    'user_phone_number' => $userPhoneNumber,
-                    'user_details' => $userDetails,
-                ]));
+            ConfirmationMailHelper::send($userEmail, new ConsultationConfirmation([
+                'user_name' => $userName,
+                'user_service' => $userService,
+                'user_phone_number' => $userPhoneNumber,
+                'user_details' => $userDetails,
+            ]));
 
-            // Send Notification Email to Admin
-            $adminMailer = Mail::to(config('mail.admin_primary', 'info@applyvipconseil.com'));
-            $adminCc = config('mail.admin_cc', []);
-            if (! empty($adminCc)) {
-                $adminMailer->cc($adminCc);
-            }
-
-            $adminMailer->locale('fa')
-                ->send(new ConsultationSubmitted([
-                    'user_name' => $userName,
-                    'user_email' => $userEmail, // Included in admin email for reply-to reference
-                    'user_service' => $userService,
-                    'user_phone_number' => $userPhoneNumber,
-                    'user_details' => $userDetails,
-                ]));
+            AdminMailHelper::send(new ConsultationSubmitted([
+                'user_name' => $userName,
+                'user_email' => $userEmail, // Included in admin email for reply-to reference
+                'user_service' => $userService,
+                'user_phone_number' => $userPhoneNumber,
+                'user_details' => $userDetails,
+            ]));
 
             return redirect()->back()->with('success', __('messages.consult_success'));
         } catch (\Exception $e) {

@@ -36,9 +36,12 @@ Information on admission, Campus France, and student life for top institutions:
 
 ## 📰 Latest Immigration News & Guides
 @forelse($blogs as $blog)
-### {{ $blog->translate(app()->getLocale())->title }}
-> {{ Str::limit(strip_tags($blog->translate(app()->getLocale())->content), 160) }}
-[Read Full Article]({{ route('blog.show', ['locale' => app()->getLocale(), 'blog' => $blog->getTranslation(app()->getLocale())?->slug ?? $blog->id]) }})
+@php($translation = $blog->getTranslation(app()->getLocale()))
+@if($translation)
+### {{ $translation->title }}
+> {{ Str::limit(strip_tags($translation->body), 160) }}
+[Read Full Article]({{ route('blog.show', ['locale' => app()->getLocale(), 'blog' => $translation->slug]) }})
+@endif
 @empty
 No articles available at the moment.
 @endforelse

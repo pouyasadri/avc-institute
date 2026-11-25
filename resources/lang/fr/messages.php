@@ -26,6 +26,7 @@ return [
     // Contact form messages
     'contact_success' => 'Votre message a été envoyé avec succès ! Nous vous répondrons bientôt.',
     'contact_error' => 'Une erreur s\'est produite lors de l\'envoi de votre message. Veuillez réessayer.',
+    'email_own_domain' => 'Veuillez utiliser une adresse e-mail personnelle.',
 
     // Question form messages
     'question_success' => 'Votre question a été soumise avec succès ! Nous vous répondrons bientôt.',

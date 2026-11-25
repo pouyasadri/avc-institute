@@ -40,6 +40,34 @@ class AdminNotificationRecipientsTest extends TestCase
         });
     }
 
+    public function test_contact_submission_ignores_invalid_admin_cc_and_still_succeeds(): void
+    {
+        Mail::fake();
+
+        Config::set('mail.admin_primary', 'primary-admin@applyvipconseil.com');
+        Config::set('mail.admin_cc', ['not-an-email', 'secondary-admin@applyvipconseil.com']);
+
+        $payload = [
+            'name' => 'Ali Reza',
+            'email' => 'ali@example.com',
+            'phone_number' => '09123456781',
+            'msg_subject' => 'Inquiry regarding visa',
+            'message' => 'Please provide information regarding student visas.',
+            'gdpr_consent' => '1',
+        ];
+
+        $response = $this->from('/fa/contact')->post(route('contact.submit', ['locale' => 'fa']), $payload);
+
+        $response->assertRedirect('/fa/contact');
+        $response->assertSessionHas('success');
+
+        Mail::assertQueued(ContactFormSubmitted::class, function (ContactFormSubmitted $mail) {
+            return $mail->hasTo('primary-admin@applyvipconseil.com')
+                && $mail->hasCc('secondary-admin@applyvipconseil.com')
+                && ! $mail->hasCc('not-an-email');
+        });
+    }
+
     public function test_question_submission_notifies_primary_and_cc_admins(): void
     {
         Mail::fake();

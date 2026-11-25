@@ -44,6 +44,12 @@ class BlogController extends Controller
         }
 
         $blog = $translation->post;
+
+        if (! $blog) {
+            return redirect()->route('blog.index', ['locale' => $locale])
+                ->with('error', __('messages.blog_not_found'));
+        }
+
         $blog->load(['translations', 'category', 'category.translations', 'author']);
 
         $nextBlog = $this->blogService->getNextBlog($blog);
