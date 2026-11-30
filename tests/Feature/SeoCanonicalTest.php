@@ -136,4 +136,33 @@ class SeoCanonicalTest extends TestCase
         $response = $this->get('/fa/cities/bordeaux');
         $response->assertStatus(200);
     }
+
+    /**
+     * Route::view() defaults (view, status) must not leak into hreflang hrefs.
+     */
+    public function test_city_and_university_hreflang_urls_are_clean(): void
+    {
+        $locales = ['en', 'fr', 'fa'];
+
+        $pages = [
+            '/fa/cities/paris' => 'cities/paris',
+            '/fa/universities/lyon-1' => 'universities/lyon-1',
+        ];
+
+        foreach ($pages as $path => $suffix) {
+            $response = $this->get($path);
+            $response->assertStatus(200);
+
+            foreach ($locales as $locale) {
+                $response->assertSee(
+                    'hreflang="'.$locale.'" href="'.url("/{$locale}/{$suffix}").'"',
+                    false
+                );
+            }
+
+            $response->assertDontSee('?view=', false);
+            $response->assertDontSee('&amp;status=200', false);
+            $response->assertDontSee('&status=200', false);
+        }
+    }
 }

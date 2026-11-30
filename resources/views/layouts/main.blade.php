@@ -81,6 +81,14 @@
         if ($currentRoute) {
             $routeName   = $currentRoute->getName();
             $routeParams = $currentRoute->parameters();
+            // Route::view() stores defaults (view, data, status, headers) in parameters();
+            // keep only URI params so hreflang URLs stay clean (no ?view=...&status=200).
+            $paramNames = method_exists($currentRoute, 'parameterNames')
+                ? $currentRoute->parameterNames()
+                : [];
+            if (! empty($paramNames)) {
+                $routeParams = array_intersect_key($routeParams, array_flip($paramNames));
+            }
 
             foreach (config('seo.locales') as $locale => $localeData) {
                 try {
