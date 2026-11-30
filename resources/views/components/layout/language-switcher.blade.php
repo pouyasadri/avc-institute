@@ -1,6 +1,10 @@
 {{-- Language Switcher Component --}}
 @props(['desktop' => false])
 
+@php
+    $urlBuilder = app(\App\Services\LocaleSwitcherUrlBuilder::class);
+@endphp
+
 @if($desktop)
     {{-- Desktop Language Switcher --}}
     <div class="desktop-language-switcher">
@@ -12,28 +16,7 @@
             </button>
             <div class="lang-dropdown-menu">
                 @foreach(config('seo.locales') as $localeCode => $localeData)
-                    @php
-                        $newUrl = url($localeCode);
-                        $currentRoute = request()->route();
-
-                        if ($currentRoute && $currentRoute->getName()) {
-                            try {
-                                $routeName = $currentRoute->getName();
-                                $params = $currentRoute->parameters();
-                                $paramNames = method_exists($currentRoute, 'parameterNames') ? $currentRoute->parameterNames() : [];
-                                if (! empty($paramNames)) {
-                                    $params = array_intersect_key($params, array_flip($paramNames));
-                                }
-                                $params['locale'] = $localeCode;
-                                $newUrl = route($routeName, $params);
-                            } catch (\Throwable $e) {
-                                $segments = request()->segments();
-                                $currentPath = count($segments) > 1 ? implode('/', array_slice($segments, 1)) : '';
-                                $newUrl = url($localeCode . ($currentPath ? '/' . $currentPath : ''));
-                            }
-                        }
-                    @endphp
-                    <a href="{{ $newUrl }}" class="{{ app()->getLocale() === $localeCode ? 'active' : '' }}">
+                    <a href="{{ $urlBuilder->urlForLocale($localeCode) }}" class="{{ app()->getLocale() === $localeCode ? 'active' : '' }}">
                         {{ $localeData['name'] }}
                     </a>
                 @endforeach
@@ -46,28 +29,7 @@
         <span class="language-label">{{ __('layout.language') }}</span>
         <div class="language-buttons">
             @foreach(config('seo.locales') as $localeCode => $localeData)
-                @php
-                    $newUrl = url($localeCode);
-                    $currentRoute = request()->route();
-
-                    if ($currentRoute && $currentRoute->getName()) {
-                        try {
-                            $routeName = $currentRoute->getName();
-                            $params = $currentRoute->parameters();
-                            $paramNames = method_exists($currentRoute, 'parameterNames') ? $currentRoute->parameterNames() : [];
-                            if (! empty($paramNames)) {
-                                $params = array_intersect_key($params, array_flip($paramNames));
-                            }
-                            $params['locale'] = $localeCode;
-                            $newUrl = route($routeName, $params);
-                        } catch (\Throwable $e) {
-                            $segments = request()->segments();
-                            $currentPath = count($segments) > 1 ? implode('/', array_slice($segments, 1)) : '';
-                            $newUrl = url($localeCode . ($currentPath ? '/' . $currentPath : ''));
-                        }
-                    }
-                @endphp
-                <a href="{{ $newUrl }}" class="lang-btn {{ app()->getLocale() === $localeCode ? 'active' : '' }}">
+                <a href="{{ $urlBuilder->urlForLocale($localeCode) }}" class="lang-btn {{ app()->getLocale() === $localeCode ? 'active' : '' }}">
                     {{ $localeData['name'] }}
                 </a>
             @endforeach
