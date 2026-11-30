@@ -20,7 +20,7 @@ class ResidencePermitSeoContentTest extends TestCase
         $response->assertSee('آزمون مدنی', false);
         $response->assertSee('service-public.fr/particuliers/vosdroits/F39530', false);
         $response->assertSee('معمولاً لازم نیست', false);
-        $response->assertSee('azmoon-madani-france-2026', false);
+        $response->assertSee('france-civic-exam-2026-iranians', false);
     }
 
     public function test_english_residence_permit_page_states_renewal_exemption(): void

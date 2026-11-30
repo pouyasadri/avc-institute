@@ -89,7 +89,7 @@ return [
         'related_guides' => [
             [
                 'label' => 'Examen civique 2026 et règles A2/B1',
-                'url' => '/fr/blog/examen-civique-france-2026',
+                'url' => '/fr/blog/examen-civique-2026-niveau-a2-b1-titre-de-sejour',
             ],
             [
                 'label' => 'Réserver une consultation renouvellement',

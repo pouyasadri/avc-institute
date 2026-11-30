@@ -124,7 +124,7 @@ return [
         'related_guides' => [
             [
                 'label' => 'آزمون مدنی فرانسه ۲۰۲۶ و قوانین A2/B1',
-                'url' => '/fa/blog/azmoon-madani-france-2026',
+                'url' => '/fa/blog/france-civic-exam-2026-iranians',
             ],
             [
                 'label' => 'رزرو مشاوره تمدید اقامت',

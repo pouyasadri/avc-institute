@@ -92,7 +92,7 @@ return [
         'related_guides' => [
             [
                 'label' => 'French civic exam 2026 + A2/B1 rules',
-                'url' => '/en/blog/french-civic-exam-2026',
+                'url' => '/en/blog/france-civic-exam-2026-a2-b1-residence-permit',
             ],
             [
                 'label' => 'Book a residence renewal consultation',
